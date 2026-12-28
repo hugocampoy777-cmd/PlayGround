@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Juego multijugador de faroles y ruleta rusa en el navegador",
-  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "scripts": { "build": "node --check server.js && node --check public/app.js", "start": "node server.js" },
   "dependencies": { "express": "^4.21.2", "socket.io": "^4.8.1" }
 }

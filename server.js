@@ -148,5 +148,9 @@ io.on('connection', socket => {
     }
   });
 });
-const PORT=process.env.PORT||3000;
-server.listen(PORT,'0.0.0.0',()=>console.log(`Ultimo farol listo en http://localhost:${PORT}`));
+const PORT=Number(process.env.PORT)||3000;
+server.on('error', error => {
+  console.error(`No se pudo iniciar el servidor en el puerto ${PORT}:`, error.message);
+  process.exit(1);
+});
+server.listen(PORT,'0.0.0.0',()=>console.log(`Ultimo farol listo en puerto ${PORT}`));
