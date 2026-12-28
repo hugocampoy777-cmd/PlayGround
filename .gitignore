@@ -3,3 +3,17 @@ node_modules/
 .env.*
 *.log
 .DS_Store
+
+screenshots/
+
+*.pid
+
+.agents/
+
+.agentsweb/
+
+.omgithub-runtime/
+
+.opencode-ssh/
+
+.opencode-web/
