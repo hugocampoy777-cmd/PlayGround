@@ -2,21 +2,28 @@
   const socket=io();
   const $=s=>document.querySelector(s);
   const els={landing:$('#landing'),lobby:$('#lobby'),game:$('#game'),entryError:$('#entryError'),name:$('#playerName'),code:$('#roomCode'),inviteCode:$('#inviteCode'),seatList:$('#seatList'),seatCount:$('#seatCount'),start:$('#startBtn'),playerList:$('#playerList'),targetRank:$('#targetRank'),targetName:$('#targetName'),targetIcon:$('#targetIcon'),pile:$('#pile'),turnText:$('#turnText'),announcement:$('#announcement'),tableActions:$('#tableActions'),hand:$('#hand'),handCount:$('#handCount'),playBtn:$('#playBtn'),selectionHint:$('#selectionHint'),history:$('#history'),round:$('#roundNum'),counter:$('#playersCounter'),overlay:$('#overlay'),modal:$('#modalContent'),toast:$('#toast'),reactionFeed:$('#reactionFeed')};
-  let state=null, roomCode='', selected=[], toastTimer, seenPhase='', soundOn=false;
+  let state=null, roomCode='', selected=[], toastTimer, seenPhase='', soundOn=false, connectingToastShown=false;
   const suit={K:'♔',Q:'♕',A:'♙',J:'✦'}, names={K:'REY',Q:'REINA',A:'AS',J:'COMODÍN'};
   function show(view){[els.landing,els.lobby,els.game].forEach(x=>x.classList.add('hidden'));view.classList.remove('hidden');}
   function toast(text){els.toast.textContent=text;els.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>els.toast.classList.remove('show'),2400);}
   function err(text){els.entryError.textContent=text||'';}
   function name(){const n=els.name.value.trim()||'Jugador';localStorage.setItem('ultimoFarolName',n);return n;}
   els.name.value=localStorage.getItem('ultimoFarolName')||'';
-  $('#createBtn').onclick=()=>{err('');socket.emit('create',{name:name()});};
-  $('#practiceBtn').onclick=()=>{err('');socket.emit('create',{name:name(),practice:true});};
+  function createRoom(practice=false){
+    if(!socket.connected){toast('El servidor aún se está conectando…');return;}
+    const btn=practice?$('#practiceBtn'):$('#createBtn');
+    if(btn.disabled)return;
+    err(''); btn.disabled=true;
+    socket.emit('create',{name:name(),practice});
+  }
+  $('#createBtn').onclick=()=>createRoom(false);
+  $('#practiceBtn').onclick=()=>createRoom(true);
   $('#joinBtn').onclick=join;els.code.addEventListener('keydown',e=>{if(e.key==='Enter')join();});
   function join(){err('');const code=els.code.value.trim().toUpperCase();if(code.length<4){err('Escribe un código de sala válido.');return;}socket.emit('join',{code,name:name()});}
-  socket.on('joined',({code})=>{roomCode=code;$('#inviteCode').textContent=code;show(els.lobby);});
-  socket.on('errorMsg',err);
+  socket.on('joined',({code})=>{roomCode=code;$('#inviteCode').textContent=code;$('#createBtn').disabled=false;$('#practiceBtn').disabled=false;show(els.lobby);});
+  socket.on('errorMsg',text=>{err(text);$('#createBtn').disabled=false;$('#practiceBtn').disabled=false;});
   socket.on('state',s=>{state=s;roomCode=s.code;if(s.phase==='lobby'){renderLobby(s);show(els.lobby);}else{show(els.game);renderGame(s);if(s.phase==='roulette'&&seenPhase!=='roulette')roulette(s);if(s.phase!=='roulette'&&seenPhase==='roulette')els.overlay.classList.add('hidden');seenPhase=s.phase;}});
-  socket.on('disconnect',()=>toast('Se perdió la conexión. Intentando volver…'));
+  socket.on('disconnect',()=>{connectingToastShown=true;toast('Se perdió la conexión. Intentando volver…');});
   socket.on('connect',()=>{if(state)toast('Conexión recuperada.');});
   function renderLobby(s){$('#inviteCode').textContent=s.code;els.seatCount.textContent=`${s.players.length} / 4 JUGADORES`;els.seatList.innerHTML='';for(let i=0;i<4;i++){const p=s.players[i];const d=document.createElement('div');d.className='seat'+(p?'':' empty');d.innerHTML=p?`<span class="avatar">${escapeHtml(p.name.slice(0,1).toUpperCase())}</span><span>${escapeHtml(p.name)}</span>${p.host?'<span class="seat-tag">ANFITRIÓN</span>':p.bot?'<span class="seat-tag">LA CASA</span>':''}`:'<span class="avatar">＋</span><span>Esperando jugador…</span>';els.seatList.append(d);}const isHost=s.isHost;els.start.disabled=!isHost||s.players.length<2;els.start.style.opacity=els.start.disabled?'.42':'1';els.start.querySelector('span').textContent=isHost?(s.players.length<2?'Esperando jugadores':'Repartir y empezar'):'Esperando al anfitrión';}
   els.start.onclick=()=>socket.emit('start',roomCode);
