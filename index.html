@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zona Cero</title>
+  <style>
+    :html, body { height: 100%; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: #080d13; color: #f4f7f8; font-family: Impact, 'Arial Black', system-ui, sans-serif; }
+    canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+    #hud { position: fixed; inset: 0; pointer-events: none; padding: 18px 22px; }
+    .brand { position: absolute; top: 18px; left: 22px; }
+    .brand small { display: block; color: #f8b34b; letter-spacing: 4px; font: 700 11px Arial, sans-serif; }
+    .brand strong { display: block; font-size: 30px; letter-spacing: 2px; line-height: 1; }
+    .stats { position: absolute; right: 22px; top: 18px; display: flex; gap: 8px; }
+    .stat { min-width: 116px; border: 1px solid rgba(255,255,255,.12); background: rgba(8,13,19,.82); padding: 8px 12px; }
+    .stat span { display: block; color: #91a1aa; font: 700 9px Arial, sans-serif; letter-spacing: 2px; }
+    .stat b { font-size: 20px; }
+    #healthWrap { position: absolute; left: 22px; bottom: 22px; width: 260px; }
+    #healthWrap label { display: block; margin-bottom: 6px; color: #cbd5d8; font: 700 10px Arial, sans-serif; letter-spacing: 2px; }
+    #health { height: 12px; border: 2px solid #4c5a60; background: #11181d; transform: skewX(-12deg); }
+    #healthFill { height: 100%; width: 100%; background: linear-gradient(90deg,#db5f43,#ffb34e); transition: width .15s; }
+    #controls { position: absolute; left: 22px; bottom: 58px; color: #829198; font: 700 10px Arial, sans-serif; letter-spacing: 1px; }
+    #overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,9,13,.72); backdrop-filter: blur(4px); pointer-events: auto; }
+    #overlay.hidden { display: none; }
+    .panel { width: min(520px, calc(100vw - 40px)); border: 1px solid #55636a; background: linear-gradient(135deg,rgba(24,35,42,.96),rgba(10,15,20,.96)); box-shadow: 0 24px 80px #000; padding: 34px; text-align: center; }
+    .panel h1 { margin: 0 0 8px; font-size: clamp(46px,8vw,84px); letter-spacing: 3px; line-height: .9; }
+    .panel h1 em { color: #eeaa45; font-style: normal; }
+    .panel p { color: #aab6ba; font: 700 13px Arial,sans-serif; line-height: 1.7; }
+    button { border: 0; background: #eaaa45; color: #11171b; padding: 14px 28px; font: 900 13px Arial,sans-serif; letter-spacing: 2px; cursor: pointer; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div class="brand"><small>COMBATE URBANO</small><strong>ZONA CERO</strong></div>
+    <div class="stats">
+      <div class="stat"><span>OLEADA</span><b id="wave">01</b></div>
+      <div class="stat"><span>HOSTILES</span><b id="count">00</b></div>
+      <div class="stat"><span>PUNTOS</span><b id="score">0000</b></div>
+    </div>
+    <div id="controls">WASD / FLECHAS · MOVER<br>RATÓN · APUNTAR Y DISPARAR</div>
+    <div id="healthWrap"><label>VITALIDAD</label><div id="health"><div id="healthFill"></div></div></div>
+  </div>
+  <div id="overlay"><div class="panel"><h1>ZONA <em>CERO</em></h1><p>Sobrevive a las oleadas.<br>Usa las estructuras como cobertura.</p><button id="start">INICIAR MISIÓN</button></div></div>
+  <script src="game.js"></script>
+</body>
+</html>
